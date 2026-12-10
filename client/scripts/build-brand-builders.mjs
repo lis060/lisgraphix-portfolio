@@ -147,6 +147,7 @@ const showcaseStyles = `
 .lg-showcase-phone{border:2px solid #766144;border-radius:clamp(.55rem,1.75vw,1.15rem)}
 .lg-showcase-phone img{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover}
 .lg-showcase-caption{display:block;padding:.38rem .4rem;background:#181613;text-align:center;color:#f4e2c4;font-size:clamp(.62rem,1.1vw,.75rem);font-weight:740;line-height:1.2}
+@media(max-width:700px){.lg-compare-grid{grid-template-columns:minmax(0,1fr)}.lg-compare-grid>*{min-width:0}}
 @media(prefers-reduced-motion:reduce){.lg-work-showcase{animation:none}.lg-showcase-pair a{transition:none}}
 `;
 const sheet=p('dist/assets/index-rhLUlaqF.css');
