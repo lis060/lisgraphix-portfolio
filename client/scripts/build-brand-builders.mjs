@@ -82,9 +82,76 @@ const styles = `
 .lg-case-proof dd{margin:0 0 .55rem;line-height:1.55}
 @media(max-width:650px){.lg-product-reel .lg-video{width:min(100%,245px)}}
 `;
+// Work Showcase and the original Lisgraphix black, white and gold palette.
+const showcaseStart = entry.indexOf('function ao(){');
+const showcaseEnd = entry.indexOf('function oo(){', showcaseStart);
+if (showcaseStart < 0 || showcaseEnd <= showcaseStart || !entry.slice(showcaseStart, showcaseEnd).includes('JB Gadgets silver headphones showcase')) {
+  throw new Error('Brand Builders hero markup changed');
+}
+const showcase = `function ao(){return c.jsxs("aside",{
+  className:"lg-work-showcase","aria-label":"Featured Lisgraphix work",children:[
+    c.jsx("p",{className:"lg-kicker",children:"Selected Lisgraphix work"}),
+    c.jsx("h2",{children:"Websites + product motion"}),
+    c.jsxs("div",{className:"lg-showcase-pair",children:[
+      c.jsxs(I,{className:"lg-showcase-browser",to:"/work/lusso-homes",children:[
+        c.jsxs("div",{className:"lg-showcase-browser-bar",children:[
+          c.jsx("span",{"aria-hidden":true,children:"● ● ●"}),
+          c.jsx("span",{children:"Lusso Homes"}),c.jsx(G,{size:14,"aria-hidden":true})
+        ]}),
+        c.jsx("img",{src:"/assets/project-lusso.jpg",alt:"Lusso Homes property website displayed on a laptop",fetchPriority:"high",width:800,height:600}),
+        c.jsx("span",{className:"lg-showcase-caption",children:"Website concept"})
+      ]}),
+      c.jsxs(I,{className:"lg-showcase-phone",to:"/work/suit-up?view=motion",children:[
+        c.jsx("img",{src:"/campaign/suit-up-studio.jpg",alt:"The Right Fit, Suit Up fashion promo",width:720,height:1280}),
+        c.jsx("span",{className:"lg-showcase-caption",children:"Suit Up · Motion"})
+      ]})
+    ]})
+  ]
+})}`.replace(/\s*\n\s*/g,' ');
+entry = entry.slice(0, showcaseStart) + showcase + entry.slice(showcaseEnd);
+revise(
+  '[r,s]=E.useState("website");return E.useEffect(()=>{s("website")},[t])',
+  '[r,s]=E.useState(()=>new URLSearchParams(location.search).get("view")==="motion"?"motion":"website");return E.useEffect(()=>{s(new URLSearchParams(location.search).get("view")==="motion"?"motion":"website")},[t,location.search])'
+);
+
+const originalBrand = {
+  '#171916':'#000000','#f5f3e9':'#fafafa','#c6c9ba':'#a3a3a3','#e2ff75':'#c9a96e',
+  '#454b3f':'#3b3731','#22271e':'#111111','#1b2212':'#111111','#efffa9':'#e8c98d',
+  '#ffa47b':'#e8c98d','#2d3822':'#1a1a1a','#edf4d8':'#fafafa','#171916f0':'#000000f0',
+  '#494d3f':'#333333','#272d19':'#111111','#e1e5d4':'#ededed','#798654':'#a38452',
+  '#29321a':'#111111','#252922':'#141414','#161b13ee':'#171717ee','#69725f':'#71695b',
+  '#202615':'#111111','#eeefe1':'#f4f4f4','#211f19':'#151515','#474c41':'#444444',
+  '#b3b8a8':'#bbb5ab','#465822':'#775724','#d2d6c6':'#dedbd5','#20251c':'#151515',
+  '#20261d':'#181818','#20271b':'#1b1b1b','#242a1a':'#1a1a1a','#141b13':'#151515',
+  '#141813':'#101010','#14181355':'#10101055','#121713':'#121212','#151912ed':'#151515ed',
+  '#1e251b':'#161616','#2e3728':'#202020','#30392c':'#252525','#52673a':'#725a32',
+  '#65705f':'#6c6558','#cfe86d':'#c9a96e','#d6dfc8':'#dad6ce','#d8fb7642':'#c9a96e42',
+  '#ebefd8':'#e9e7e3','#edff9c':'#e8c98d','#efffb9':'#ead6ac'
+};
+function restoreBrand(css) {
+  const start = css.indexOf('.lg-studio{');
+  if (start < 0) throw new Error('Brand Builders stylesheet changed');
+  return css.slice(0, start) + css.slice(start).replace(/#[0-9a-fA-F]{3,8}\b/g, hex => originalBrand[hex.toLowerCase()] || hex);
+}
+const showcaseStyles = `
+.lg-work-showcase{min-width:0;padding:clamp(1rem,2.5vw,1.8rem);border:1px solid #68543a;border-radius:15px;background:radial-gradient(ellipse at 4% 0,#33291b 0,#171411 46%,#0e0e0e 85%);animation:lg-in .72s var(--ease) both}
+.lg-work-showcase .lg-kicker{font-size:clamp(.68rem,2vw,.77rem);margin-bottom:.32rem!important}
+.lg-work-showcase h2{font-size:clamp(1.25rem,2.5vw,2.15rem);line-height:1.12;margin-bottom:clamp(.8rem,2.1vw,1.45rem);letter-spacing:-.035em;text-wrap:normal}
+.lg-showcase-pair{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(0,1fr);align-items:center;gap:clamp(.42rem,1.3vw,.9rem)}
+.lg-showcase-pair a{display:block;min-width:0;overflow:hidden;color:inherit;text-decoration:none;background:#111;transition:transform .25s var(--ease),border-color .25s;box-shadow:0 9px 20px #0005}
+.lg-showcase-pair a:hover{transform:translateY(-4px);border-color:var(--acid)}
+.lg-showcase-browser{border:1px solid #68543a;border-radius:10px}
+.lg-showcase-browser img{display:block;width:100%;height:auto;aspect-ratio:1.26;object-fit:cover;object-position:50% 37%}
+.lg-showcase-browser-bar{display:flex;align-items:center;justify-content:space-between;gap:.24rem;padding:.38rem .45rem;color:#f4e2c4;background:#26211b;font-size:clamp(.6rem,1.2vw,.75rem);font-weight:700}
+.lg-showcase-browser-bar span:first-child{font-size:.55em;white-space:nowrap;color:var(--acid)}
+.lg-showcase-phone{border:2px solid #766144;border-radius:clamp(.55rem,1.75vw,1.15rem)}
+.lg-showcase-phone img{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:cover}
+.lg-showcase-caption{display:block;padding:.38rem .4rem;background:#181613;text-align:center;color:#f4e2c4;font-size:clamp(.62rem,1.1vw,.75rem);font-weight:740;line-height:1.2}
+@media(prefers-reduced-motion:reduce){.lg-work-showcase{animation:none}.lg-showcase-pair a{transition:none}}
+`;
 const sheet=p('dist/assets/index-rhLUlaqF.css');
-writeFileSync(p('dist/assets/portfolio-buyer-review.js'),entry);
-writeFileSync(p('dist/assets/portfolio-buyer-review.css'),readFileSync(sheet,'utf8')+'\n'+styles);
+writeFileSync(p('dist/assets/portfolio-work-showcase.js'),entry);
+writeFileSync(p('dist/assets/portfolio-work-showcase.css'),restoreBrand(readFileSync(sheet,'utf8'))+'\n'+styles+'\n'+showcaseStyles);
 function refreshEntries(folder) {
   for(const item of readdirSync(folder,{withFileTypes:true})){
     const child=join(folder,item.name);
@@ -92,8 +159,8 @@ function refreshEntries(folder) {
     else if(item.name==='index.html'){
       const html=readFileSync(child,'utf8');
       if(html.includes('/assets/index-cWA7auVp.js')) writeFileSync(child,html
-        .replace('/assets/index-cWA7auVp.js','/assets/portfolio-buyer-review.js')
-        .replace('/assets/index-rhLUlaqF.css','/assets/portfolio-buyer-review.css'));
+        .replace('/assets/index-cWA7auVp.js','/assets/portfolio-work-showcase.js')
+        .replace('/assets/index-rhLUlaqF.css','/assets/portfolio-work-showcase.css'));
     }
   }
 }
