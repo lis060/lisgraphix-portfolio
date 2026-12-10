@@ -150,9 +150,69 @@ const showcaseStyles = `
 @media(max-width:700px){.lg-compare-grid{grid-template-columns:minmax(0,1fr)}.lg-compare-grid>*{min-width:0}.lg-comparison{width:100%;min-height:0}}
 @media(prefers-reduced-motion:reduce){.lg-work-showcase{animation:none}.lg-showcase-pair a{transition:none}}
 `;
+// The product-only side uses the exact pixels from the credited artwork via an SVG mask.
+const referenceImage = '/campaign/realme-t110-reference.jpg';
+const referenceBytes = Buffer.from(readFileSync(p('assets-source/realme-t110-reference.jpg.base64'),'utf8').trim(),'base64');
+if(referenceBytes.length!==106793 || referenceBytes.readUInt16BE(0)!==0xffd8) throw new Error('Invalid Realme artwork asset');
+writeFileSync(p('dist'+referenceImage),referenceBytes);
+
+const budOutline = 'M 351,472 C 333,429 352,391 380,372 C 408,352 439,353 474,364 C 519,377 552,402 591,425 C 610,418 626,418 642,423 C 661,429 674,440 679,470 C 705,487 727,520 727,552 C 728,591 710,618 676,632 C 688,653 679,676 674,695 C 660,748 625,786 571,797 C 517,809 475,797 433,780 C 380,760 332,726 301,690 C 271,656 257,627 261,592 C 263,563 273,535 285,510 C 296,486 308,471 320,474 C 334,477 340,478 351,472 Z';
+const budComparison = `function lo(){
+  const[t,e]=E.useState(50);
+  return c.jsxs("div",{id:"gadget-comparison",className:"lg-compare-grid lg-buds-grid",children:[
+    c.jsxs("div",{children:[
+      c.jsx(F,{label:"JB Gadgets · Before & after",title:"From product to promo.",children:"See the Realme Buds T110 and charging case on their own, then reveal the full reference design."}),
+      c.jsxs("p",{className:"lg-buds-credit",children:["The product cutout was extracted from the upload. ",c.jsx("strong",{children:"Reference design by Awais Raza."})]}),
+      c.jsxs(I,{className:"lg-text-link",to:"/work/jb-gadgets",children:["Open the JB Gadgets project ",c.jsx(G,{size:18,"aria-hidden":true})]})
+    ]}),
+    c.jsxs("div",{className:"lg-buds-media",children:[
+      c.jsxs("div",{className:"lg-buds-slider",style:{"--cut":t+"%"},children:[
+        c.jsxs("svg",{viewBox:"0 0 736 981",role:"img","aria-label":"Before: black and yellow Realme Buds T110 and charging case, extracted from the reference image",className:"lg-buds-original",children:[
+          c.jsxs("defs",{children:[
+            c.jsx("clipPath",{id:"realme-buds-outline",children:c.jsx("path",{d:${JSON.stringify(budOutline)}})}),
+            c.jsxs("radialGradient",{id:"realme-buds-shadow",children:[c.jsx("stop",{stopColor:"#493826",stopOpacity:.22}),c.jsx("stop",{offset:1,stopColor:"#493826",stopOpacity:0})]})
+          ]}),
+          c.jsx("ellipse",{cx:372,cy:725,rx:260,ry:41,fill:"url(#realme-buds-shadow)"}),
+          c.jsx("g",{transform:"translate(-122 -95)",children:c.jsx("image",{href:${JSON.stringify(referenceImage)},width:736,height:981,clipPath:"url(#realme-buds-outline)"})})
+        ]}),
+        c.jsx("img",{className:"lg-buds-after",src:${JSON.stringify(referenceImage)},alt:"After: the original Realme Buds T110 advertisement, signed by Awais Raza",width:736,height:981,loading:"lazy"}),
+        c.jsx("div",{className:"lg-buds-rule","aria-hidden":true,children:c.jsx("span",{children:"‹ ›"})}),
+        c.jsx("input",{type:"range",min:0,max:100,value:t,"aria-label":"Compare the Realme Buds product cutout and reference ad","aria-valuetext":t+" percent before, "+(100-t)+" percent after",onChange:r=>e(r.currentTarget.valueAsNumber)})
+      ]}),
+      c.jsxs("div",{className:"lg-buds-buttons","aria-label":"Comparison views",children:[
+        c.jsx("button",{type:"button","aria-pressed":t===100,onClick:()=>e(100),children:"Before"}),
+        c.jsx("button",{type:"button","aria-pressed":t===50,onClick:()=>e(50),children:"Compare"}),
+        c.jsx("button",{type:"button","aria-pressed":t===0,onClick:()=>e(0),children:"After"})
+      ]}),
+      c.jsx("p",{className:"lg-caption",children:"Drag the divider, use the arrow keys, or select a view."})
+    ]})
+  ]});
+}`.replace(/\s*\n\s*/g,' ');
+const budsStart=entry.indexOf('function lo(){');
+const budsEnd=entry.indexOf('function We(){',budsStart);
+if(budsStart<0 || budsEnd<=budsStart || !entry.slice(budsStart,budsEnd).includes('From product to promo.')) throw new Error('Original product comparison changed');
+entry=entry.slice(0,budsStart)+budComparison+entry.slice(budsEnd);
+revise('if(location.hash==="#product-reel")document.getElementById("product-reel")?.scrollIntoView()', 'if(["#product-reel","#gadget-comparison"].includes(location.hash))document.getElementById(location.hash.slice(1))?.scrollIntoView()');
+
+const budsStyles = `
+.lg-buds-grid{scroll-margin-top:6.5rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+.lg-buds-credit{line-height:1.5;margin:0 0 1.1rem!important}
+.lg-buds-media{min-width:0;width:min(100%,440px);justify-self:center}
+.lg-buds-slider{aspect-ratio:736/981;background:#eeece7;position:relative;isolation:isolate;overflow:hidden;border-radius:12px;border:1px solid #aaa092}
+.lg-buds-slider .lg-buds-original,.lg-buds-slider .lg-buds-after{display:block;width:100%;height:100%;object-fit:contain}
+.lg-buds-slider .lg-buds-after{position:absolute;inset:0;clip-path:inset(0 0 0 var(--cut))}
+.lg-buds-slider input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:ew-resize;margin:0}
+.lg-buds-slider:focus-within{outline:3px solid #775724;outline-offset:3px}
+.lg-buds-rule{position:absolute;top:0;bottom:0;left:var(--cut);border-left:2px solid white;box-shadow:0 0 8px #0007;pointer-events:none}
+.lg-buds-rule span{position:absolute;top:50%;left:0;transform:translate(-50%,-50%);display:grid;place-items:center;width:40px;height:40px;background:#151515;color:#e8c98d;border:2px solid #e8c98d;border-radius:50%;font-weight:800}
+.lg-buds-buttons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.45rem;margin-top:.75rem}
+.lg-buds-buttons button{font-weight:740;min-height:44px;border-radius:6px;border:1px solid #877b6a;background:#fffaf2;color:#1d1b18}
+.lg-buds-buttons button[aria-pressed=true]{background:#272119;color:#fff;border-color:#272119}
+@media(max-width:800px){.lg-buds-grid{grid-template-columns:minmax(0,1fr)}}
+`;
 const sheet=p('dist/assets/index-rhLUlaqF.css');
-writeFileSync(p('dist/assets/portfolio-work-showcase.js'),entry);
-writeFileSync(p('dist/assets/portfolio-work-showcase.css'),restoreBrand(readFileSync(sheet,'utf8'))+'\n'+styles+'\n'+showcaseStyles);
+writeFileSync(p('dist/assets/portfolio-realme-comparison.js'),entry);
+writeFileSync(p('dist/assets/portfolio-realme-comparison.css'),restoreBrand(readFileSync(sheet,'utf8'))+'\n'+styles+'\n'+showcaseStyles+'\n'+budsStyles);
 function refreshEntries(folder) {
   for(const item of readdirSync(folder,{withFileTypes:true})){
     const child=join(folder,item.name);
@@ -160,8 +220,8 @@ function refreshEntries(folder) {
     else if(item.name==='index.html'){
       const html=readFileSync(child,'utf8');
       if(html.includes('/assets/index-cWA7auVp.js')) writeFileSync(child,html
-        .replace('/assets/index-cWA7auVp.js','/assets/portfolio-work-showcase.js')
-        .replace('/assets/index-rhLUlaqF.css','/assets/portfolio-work-showcase.css'));
+        .replace('/assets/index-cWA7auVp.js','/assets/portfolio-realme-comparison.js')
+        .replace('/assets/index-rhLUlaqF.css','/assets/portfolio-realme-comparison.css'));
     }
   }
 }
