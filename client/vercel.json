@@ -1,5 +1,16 @@
 {
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    {
+      "source": "/admin/:path*",
+      "destination": "/legacy.html"
+    },
+    {
+      "source": "/dashboard",
+      "destination": "/legacy.html"
+    },
+    {
+      "source": "/((?!assets/|campaign/|downloads/|.*\\..*).*)",
+      "destination": "/index.html"
+    }
   ]
 }

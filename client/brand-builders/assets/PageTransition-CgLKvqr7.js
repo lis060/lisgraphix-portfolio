@@ -1,0 +1,1 @@
+import{j as t,m as a}from"./motion-Be04ngAo.js";const n={initial:{opacity:0,y:16},animate:{opacity:1,y:0},exit:{opacity:0,y:-16}};function e({children:i}){return t.jsx(a.main,{variants:n,initial:"initial",animate:"animate",exit:"exit",transition:{duration:.35,ease:[.25,.46,.45,.94]},children:i})}export{e as P};
